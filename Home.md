@@ -1,0 +1,14 @@
+Version 0.12.5 Enhancements and Changes
+- Subplots: 10 Panels available.  Can modify relative sizes and which is the "main" panel, and which is "volume" panel.
+- ability to turn axes off
+- enhanced method for calculating widths
+  - access to width configuration (ability to adjust line size of candles iss num 81)
+- support NaNs in data (fixes min/max, mav, etc)
+- tight_layout
+- fill_between
+- fix bug displaying a single candle
+- fix bug "StatisticsError" when only a single data point
+- close plot when not needed to stay open (fixes "20 open plots" warning)
+- fix poor choice of default color for line chart
+
+
