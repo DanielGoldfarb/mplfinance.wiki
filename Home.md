@@ -8,16 +8,25 @@
 - ability to custom format dates/times
 - ability to rotate date/time labels
 - ability to turn axis off (make axis invisible)
-- enhanced method for calculating widths
+- automatically adjust candle widths, line widths, volume widths, ohlc tick widths 
+  - enhanced method for calculating widths
   - access to width configuration (ability to adjust line size of candles iss num 81)
-- support NaNs in data (fixes min/max, mav, etc)
+- close plot when not needed to stay open 
+  - fixes "20 open plots" warning
+  - removed code to close plots from regression tests: no longer needed
+- support NaNs in data to indicate missing data (fixes bug related to min/max and mav when NaNs were in data)
+  - remove support for -1 meaning missing data.  -1 is now considered valid data.
 - tight_layout
 - fill_between
 - fix bug displaying a single candle
 - fix bug "StatisticsError" when only a single data point
-- close plot when not needed to stay open (fixes "20 open plots" warning)
+
 - fix poor choice of default color for line chart
 - fix `savefig` Figure Facecolor bug
+- fix ohlc bars color in "blueskies" style
+- remove rcParams context: modifications made by mplfinance are now availabile after calling mplfinance.
+
+
 
 
 
