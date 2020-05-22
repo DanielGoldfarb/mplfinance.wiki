@@ -1,4 +1,5 @@
-### Version 0.12.5 Enhancements and Changes
+### Version 0.12.5 Enhancements and Bug Fixes:
+#### Enhancements
 - Subplots: Create up to 10 "panels"
   - Can modify relative sizes of panels
   - Can modify which is "main" panel
@@ -16,16 +17,12 @@
   - removed code to close plots from regression tests: no longer needed
 - support NaNs in data to indicate missing data (fixes bug related to min/max and mav when NaNs were in data)
   - remove support for -1 meaning missing data.  -1 is now considered valid data.
-- tight_layout
-- fill_between
+- support tight_layout
+- support fill_between
+- remove rcParams context: modifications made by mplfinance are now availabile after calling mplfinance.
+#### Bug Fixes
 - fix bug displaying a single candle
 - fix bug "StatisticsError" when only a single data point
 - fix poor choice of default color for line chart
 - fix `savefig` Figure Facecolor bug
 - fix ohlc bars color in "blueskies" style
-- remove rcParams context: modifications made by mplfinance are now availabile after calling mplfinance.
-
-
-
-
-
