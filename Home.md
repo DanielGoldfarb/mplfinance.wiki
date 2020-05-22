@@ -20,7 +20,6 @@
 - fill_between
 - fix bug displaying a single candle
 - fix bug "StatisticsError" when only a single data point
-
 - fix poor choice of default color for line chart
 - fix `savefig` Figure Facecolor bug
 - fix ohlc bars color in "blueskies" style
