@@ -3,7 +3,9 @@
   - Can modify relative sizes of panels
   - Can modify which is "main" panel
   - Can modify which is "volume" panel.
-- ability to turn axes off
+  - MACD example
+- bar charts in addplot (`type=` 'line', 'scatter', or 'bar')
+- ability to turn axis off (make axis invisible)
 - enhanced method for calculating widths
   - access to width configuration (ability to adjust line size of candles iss num 81)
 - support NaNs in data (fixes min/max, mav, etc)
