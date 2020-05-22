@@ -1,5 +1,8 @@
-Version 0.12.5 Enhancements and Changes
-- Subplots: 10 Panels available.  Can modify relative sizes and which is the "main" panel, and which is "volume" panel.
+### Version 0.12.5 Enhancements and Changes
+- Subplots: 10 Panels available.
+  - Can modify relative sizes of panels
+  - Can modify which is "main" panel
+  - Can modify which is "volume" panel.
 - ability to turn axes off
 - enhanced method for calculating widths
   - access to width configuration (ability to adjust line size of candles iss num 81)
