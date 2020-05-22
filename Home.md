@@ -21,6 +21,7 @@
   - remove support for -1 meaning missing data.  -1 is now considered valid data.
 - support tight_layout
 - support fill_between
+- Travis check to ensure each Pull Request has a new version (Thank you [Aaron Soellinger](https://github.com/free-soellingeraj))
 - remove rcParams context: modifications made by mplfinance are now availabile after calling mplfinance. **default change**
 #### Bug Fixes
 - fix bug displaying a single candle
