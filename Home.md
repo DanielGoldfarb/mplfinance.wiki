@@ -7,7 +7,7 @@
   - addplot can plot to any panel
   - MACD example
 - support bar charts in addplot (`type=` 'line', 'scatter', or 'bar')
-- ability to custom format dates/times
+- ability to custom format date/time labels
 - ability to rotate date/time labels
 - ability to turn axis off (make axis invisible)
 - automatically adjust candle widths, line widths, volume widths, ohlc tick widths 
