@@ -4,6 +4,7 @@
   - Can modify relative sizes of panels
   - Can modify which is "main" panel
   - Can modify which is "volume" panel
+  - addplot can plot to any panel
   - MACD example
 - support bar charts in addplot (`type=` 'line', 'scatter', or 'bar')
 - ability to custom format dates/times
