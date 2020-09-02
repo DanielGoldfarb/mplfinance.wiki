@@ -54,7 +54,7 @@ This should match my original WSL install that was working; but this re-install 
 (working keeps working, and not working keeps not working).
   - Try multiple versions of matplotlib (3.1, 3.2, 3.3) **NO EFFECT**  
 (working keeps working, and not working keeps not working).
-  - I have not verified (as Tom suggested) that test images that fail with different distos and other tweaks to the WSL environment _match each other_ other than a cursory visual inspection, **but** the fact that they all continue to work in all other environments, and the fact that matplotlib was always installed from PyPi leads me to discount the idea that I am accessing different versions of **`freetype`**.  More like I think is that freetype, or something else, is accessing something in the environment that has changed **and that is used to implement the rcParams customizations that I have in the 8 failed tests.**
+  - I have not verified (as Tom suggested) that test images that fail with different distos and other tweaks to the WSL environment _match each other_ other than a cursory visual inspection, **but** the fact that they all continue to work in all other environments, and the fact that matplotlib was always installed from PyPi leads me to discount the idea that I am accessing different versions of **`freetype`**.  More like I think is that freetype, or something else, is accessing something in the environment that has changed **and that is used somehow in the implementation the rcParams customizations that I have in the 8 failed tests.**
 
 
 
