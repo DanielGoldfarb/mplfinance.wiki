@@ -12,12 +12,12 @@ To organize where we are with this, and hopefully make some headway or gain some
 3. The five environments are:
     1. Red Hat Enterprise Linux Server release 6.8 (Santiago) (`uname -r`: 2.6.32-642.6.2.el6.x86_64)
         - running on a Server with 20 Intel(R) Xeon(R) CPU E7-4890 v2 @ 2.80GHz CPUs
-    2. Ubuntu 18.04.5 LTS (`uname -r`: 4.4.0-17134-Microsoft)
+    2. Ubuntu 18.04.5 LTS (Bionic Beaver) (`uname -r`: 4.15.0-112-generic)
         - running on Intel(R) Xeon(R) CPU E5-1620 0 @ 3.60GHz
     3. Current install of **WSL** Ubuntu 18.04.5 LTS (`uname -r`: 4.4.0-17134-Microsoft)
         - running under Window 10 (Multiple Versions) (latest clean build = Version 1803 (OS Build 17134.1))
         - running on Intel(R) Xeon(R) CPU E5-1620 0 @ 3.60GHz
-    4. Previous install of **WSL** Ubuntu 18.04.5 LTS (`uname -r`: 4.4.0-17134-Microsoft)
+    4. Previous install of **WSL** Ubuntu 18 (exact version unknown)
         - running under Window 10 (Multiple Versions)
         - running on Intel(R) Xeon(R) CPU E5-1620 0 @ 3.60GHz
     5. travis-ci-language-archives/python/binaries/ubuntu/16.04/x86_64/python-3.8.tar.bz2
