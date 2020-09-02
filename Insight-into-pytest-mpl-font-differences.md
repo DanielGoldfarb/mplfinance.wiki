@@ -45,11 +45,27 @@ This lends credence to the idea that one (or more) of the above rcParams customi
                         'ytick.labelsize'  :  10.75      } )  # NEW
 ```
 
+- What I've done so far:
+  - Multiple WSL and WSL-2 installs, with Ubuntu 16, 18, 20
+  - Clean partition re-install of Windows 10 (without Microsoft Insider build) followed by WSL Ubuntu 18 (no conda)  
+This should match my original WSL install that was working; but this re-install still fails.
+  - Downgrade system installed **`freetype`**.  **NO EFFECT**
+  - Delete ~/.cache/matplotlib on both WORKING and NOT WORKING environments.  **NO EFFECT**  
+(working keeps working, and not working keeps not working).
+  - Try multiple versions of matplotlib (3.1, 3.2, 3.3) **NO EFFECT**  
+(working keeps working, and not working keeps not working).
+  - I have not verified (as Tom suggested) that test images that fail with different distos and other tweaks to the WSL environment _match each other_ other than a cursory visual inspection, **but** the fact that they all continue to work in all other environments, and the fact that matplotlib was always installed from PyPi leads me to discount the idea that I am accessing different versions of **`freetype`**.  More like I think is that freetype, or something else, is accessing something in the environment that has changed **and that is used to implement the rcParams customizations that I have in the 8 failed tests.**
+
+
+
+
+
 
 
 
 ---
 
+<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;
 <br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;<br>&nbsp;
 - environments in detail:
 <br>&nbsp;&nbsp;**1.** Red Hat Enterprise Linux Server release 6.8 (Santiago) (`uname -r`: 2.6.32-642.6.2.el6.x86_64) (on Intel(R) Xeon(R) CPU E7-4890 v2 @ 2.80GHz)
