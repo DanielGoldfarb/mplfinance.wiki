@@ -6,19 +6,44 @@ Draft for update to https://discourse.matplotlib.org/t/insight-into-pytest-mpl-f
 I'll summarize what we know so far, and include some additional information:
 
 - I have 4 different environments; only one exhibits the problem.
-- In ***all*** cases, matplotlib was installed from PyPi (`pip install matplotlib`) 
+- In **all** cases, matplotlib was installed from PyPi (`pip install matplotlib`) 
   - this suggests the issue ***is not*** with multiple versions of **freetype**. (See [Tom's comment](https://discourse.matplotlib.org/t/insight-into-pytest-mpl-font-differences/21477/11?u=danielgoldfarb)) 
 - The 4 environments are:
 <br>&nbsp;&nbsp;**1.** Red Hat Enterprise Linux Server 6.8 Santiago `(x86_64 on Xeon E7-4890 v2 @ 2.80GHz)` **WORKS FINE**
 <br>&nbsp;&nbsp;**2.** Ubuntu 18.04.5 LTS Bionic Beaver `(x86_64 Xeon E5-1620 0 @ 3.60GHz)` **WORKS FINE**
 <br>&nbsp;&nbsp;**3.** Travis CI Ubuntu 16.04 Xenial `(x86_64 on AMD64)` **WORKS FINE** (example: https://travis-ci.com/github/matplotlib/mplfinance/jobs/372575204)
 <br>&nbsp;&nbsp;**4.** WSL Ubuntu 18.04.5 LTS `(x86_64 on Xeon E5-1620 0 @ 3.60GHz)`  **THIS IS THE ONE NOT WORKING**
-- Note that my ***original*** WSL Ubuntu 18 install WAS WORKING FINE.  In fact, I am fairly certain this is the environment that was used to generate the Reference Images
-- I am focusing on [one particular set of regression tests](https://github.com/matplotlib/mplfinance/blob/master/tests/test_addplot.py) just to keep the set small and manageable.  Of the 10 tests in that set, 2 pass and 8 fail.  
-**All 8 fail because the Test Image Axes Label fonts are bigger now than in the Reference images.**
+- My **original WSL** Ubuntu 18 install **WAS WORKING FINE**.  
+(This is the environment that was used to generate the Reference Images on 2020-06-28.  
+These same reference images work fine on the first three environments, but fail on the **WSL re-install**.)
+- I am focusing on [one particular set of regression tests](https://github.com/matplotlib/mplfinance/blob/master/tests/test_addplot.py) just to keep the set small and manageable.  
+Of the 10 tests in that set, 2 pass and 8 fail.  
+**All 8 fail because the Test Image Axes Label fonts are bigger now** (in the WSL environment) **than they are in the Reference images or in the other environments.**
+- The 8 failed tests all use a style customization **that appears to be handled differently in the _new WSL environment_ than it is in all of the other environments.**
+- I have narrowed down the potentially relevant style customizations to **one or more** of the following:
 
+```python
+  plt.style.use('seaborn-darkgrid')
+  plt.rcParams.update( {'axes.labelsize'   : 'large',
+                        'axes.labelweight' : 'semibold',
+                        'font.weight'      :  'medium',
+                        'font.size'        : 12.0      } )
+```
 
+- Although the 2 tests that succeed also have style customizations, 
+none of _those_ customizations involve axes.labelsize, axes.labelweight, font.weight, nor font.size.
+This lends credence to the idea that one (or more) of the above rcParams customizations is(are) handled dfferently in the re-installed WSL environment than in all of the other environments.  Furthermore ...
+- By adding the following customizations, I was able to get half of the 8 failed tests to pass, and the remaining 4, upon visual inspection, appear closer to the Reference Images.  This further lends credence to the idea that the above rcParams customizations is(are) handled dfferently in the re-installed WSL environment than in all of the other environments.
 
+```python
+  plt.style.use('seaborn-darkgrid')
+  plt.rcParams.update( {'axes.labelsize'   :  12.25,          # WAS 'large'
+                        'axes.labelweight' : 'semibold',
+                        'font.weight'      :  'medium',
+                        'font.size'        :  12.0,      
+                        'xtick.labelsize'  :  10.75,          # NEW
+                        'ytick.labelsize'  :  10.75      } )  # NEW
+```
 
 
 
