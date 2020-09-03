@@ -57,7 +57,7 @@ This should match my original WSL install that was working; but this re-install 
   - I have not verified (as Tom suggested) that test images that fail with different distos and other tweaks to the WSL environment _match each other_ other than a cursory visual inspection, **but** the fact that all tests continue to work in all other environments (with multiple versions of matplotlib), and the fact that matplotlib was always installed from PyPi, leads me to discount the idea that I am accessing different versions of **`freetype`**.  More likely, I think, is the idea that freetype, or something else, is accessing something in the environment that has changed **and that something is used somehow within the implementation the rcParams customizations that I have in the 8 failed tests.**
 
 
-
+### Thanks once again to everyone reading this.  If you have an insights into the inner workings of matplotlib, and what I might suspect or look at to see what may be different in the one environment that is failing, I will greatly appreciate any guidance or suggestions you may give.
 
 
 
