@@ -18,7 +18,7 @@ I'll summarize what we know so far, and include some additional information:
 These same reference images work fine on the first three environments, but fail on the **WSL re-install**.)
 - I am focusing on [one particular set of regression tests](https://github.com/matplotlib/mplfinance/blob/master/tests/test_addplot.py) just to keep the set small and manageable.  
 Of the 10 tests in that set, 2 pass and 8 fail.  
-**All 8 fail because the Test Image Axes Label fonts are bigger now** (in the WSL environment) **than they are in the Reference images or in the other environments.**
+**All 8 fail because the Test Image Axes Label fonts are bigger now** (in the WSL environment) **than they are in the Reference images or in the other environments** ([as can be seen in the images above](https://discourse.matplotlib.org/t/insight-into-pytest-mpl-font-differences/21477?u=danielgoldfarb)).
 - The 8 failed tests all use a style customization **that appears to be handled differently in the _new WSL environment_ than it is in all of the other environments.**
 - I have narrowed down the potentially relevant style customizations to **one or more** of the following:
 
