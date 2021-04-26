@@ -16,7 +16,7 @@ print(df.head())
 print(df.tail())
 
 # Extract unique dates from the intraday data:
-# Don't take the last date, because yfinances ends last day early.
+# Don't take the last date, because yfinance ends last day early.
 dates = pd.Series([d.date() for d in df.index]).unique()[0:-1]
 
 # generate a list of open and close times, from the unique dates.
