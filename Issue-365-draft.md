@@ -148,8 +148,9 @@ for dt in dtindex:
     octimes.append(dt.replace(hour=16,minute=0))
 print(octimes)
 ```
-This technique, as you can see, is *very* similar to [**the code here**](https://github.com/matplotlib/mplfinance/issues/365#issuecomment-819216527) but it does allow for holidays.
+As you can see, this technique, as you can see, is *very* similar to [**the code here**](https://github.com/matplotlib/mplfinance/issues/365#issuecomment-819216527) but it does allow for holidays.
 
+---
 ### Extracting Unique Dates from your Data
 
 When wanting to generate open and close times for an existing data set, it may be simpler to get the buesiness dates from the data (instead of generating the dates).  The code below does this.  
