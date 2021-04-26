@@ -8,7 +8,7 @@ Interstingly, when you posted this, I was in the middle researching something ve
 - The second technique is similar in that it generates the *times* for a set of dates, but the set of dates are extracted from your own data.  With this technique there is no need to worry about weekends, nor using the *correct* holiday calendar, since the only the dates present in the data are used.
 
 ### Pandas Time Series Functionality
-Pandas provides the ability to generate a `pandas.DatetimeIndex` index object with a specified frequency.  The frequency may be intraday (such once per minute, every 15 minutes, per hour, etc.) or the frequency may be daily (every day), business days only, weekly, monthly, etc.  There is even a method to generate "business hours", that is, hourly data for a series of dates, but only between specified hours (such as 9am to 5pm).  This latter functionality is limited however in that it does not combine with other frequencies.  For example business hour data cannot be generated to skip weekends.  That said, there is a simple workaround for this limitation (see below).
+Pandas provides the ability to generate a `pandas.DatetimeIndex` index object with a specified frequency.  The frequency may be intraday (such once per minute, every 15 minutes, per hour, etc.) or the frequency may be daily (every day), business days only, weekly, monthly, etc.  There is even a method to generate "business hours", that is, hourly data for a series of dates, but only between specified hours (such as 9am to 5pm).  This latter functionality is limited however in that it does not combine with other frequencies.  For example, as far as I can tell it skips weekends, but it cannot skip holidays and it only ever generates *hourly* datetimes.  That said, there is a simple workaround for this limitation (see below).
 
 The base pandas API for generating a DatetimeIndex of a specified frequency is either `date_range()` or `bdate_range()`.  We will use `bdate_range()`.  It appears to me that the only difference between these API's is that `bdate_range()` will accept business day calendars and custom holiday calendars; otherwise they are essentially the same.  Here are some examples:
 
@@ -64,12 +64,92 @@ DatetimeIndex(['2021-01-03', '2021-01-04', '2021-01-05', '2021-01-06',
                '2021-01-13'],
               dtype='datetime64[ns]', freq='C')
 ```
+---
+# Generate Business Hours for the first 13 days of January
+# using a Sun-Thu work week
+bhours = pd.offsets.BusinessHour(start='09:30',end='16:00')
+pd.bdate_range('1/1/2021','1/13/2021',freq=bhours)
+DatetimeIndex(['2021-01-01 09:30:00', '2021-01-01 10:30:00',
+               '2021-01-01 11:30:00', '2021-01-01 12:30:00',
+               '2021-01-01 13:30:00', '2021-01-01 14:30:00',
+               '2021-01-01 15:30:00', '2021-01-04 10:00:00',
+               '2021-01-04 11:00:00', '2021-01-04 12:00:00',
+               '2021-01-04 13:00:00', '2021-01-04 14:00:00',
+               '2021-01-04 15:00:00', '2021-01-05 09:30:00',
+               ...
+               '2021-01-08 15:00:00', '2021-01-11 09:30:00',
+               '2021-01-11 10:30:00', '2021-01-11 11:30:00',
+               '2021-01-11 12:30:00', '2021-01-11 13:30:00',
+               '2021-01-11 14:30:00', '2021-01-11 15:30:00',
+               '2021-01-12 10:00:00', '2021-01-12 11:00:00',
+               '2021-01-12 12:00:00', '2021-01-12 13:00:00',
+               '2021-01-12 14:00:00', '2021-01-12 15:00:00'],
+              dtype='datetime64[ns]', freq='BH')
+---
+Unfortunately, the pandas date range generators do not allow ***combining*** frequencies.  So, for example, I cannot directly generate a DatetimeIndex with a timestamp every 15 minutes, but only from 9:30am till 4pm, and excluding weekends and holidays.  The simple workaround for this is:
+1. First generate a "daily" DatetimeIndex (which, if desired, excludes weekends and/or holidays)
+2. Then loop through the generated dates generating a 9:30-16:00 DatetimeIndex for each date (at a desired intraday frequency)
+3. Finally ***union*** (join together) all of these DatetimeIndexes into a single DatetimeIndex
+```python
+bday_us = pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+dtindex = pd.bdate_range('1/1/2021','1/13/2021',freq=bday_us)
+ixlist  = []
+for dt in dtindex:
+    d1 = dt.replace(hour=9,minute=30)
+    d2 = dt.replace(hour=16,minute=1) # make sure to include 16:00
+    # Here we must use `date_range()` instead of `bdate_range()`
+    ixlist.append(pd.date_range(d1,d2,freq='30min'))
+trading_index = ixlist[0].union_many(ixlist[1:])
+print(trading_index[range(16)])
+print('...')
+print(trading_index[range(63,77)])
+print('...')
+print(trading_index[range(-16,0)])
 
+DatetimeIndex(['2021-01-04 09:30:00', '2021-01-04 10:00:00',
+               '2021-01-04 10:30:00', '2021-01-04 11:00:00',
+               '2021-01-04 11:30:00', '2021-01-04 12:00:00',
+               '2021-01-04 12:30:00', '2021-01-04 13:00:00',
+               '2021-01-04 13:30:00', '2021-01-04 14:00:00',
+               '2021-01-04 14:30:00', '2021-01-04 15:00:00',
+               '2021-01-04 15:30:00', '2021-01-04 16:00:00',
+               '2021-01-05 09:30:00', '2021-01-05 10:00:00'],
+              dtype='datetime64[ns]', freq=None)
+...
+DatetimeIndex(['2021-01-08 13:00:00', '2021-01-08 13:30:00',
+               '2021-01-08 14:00:00', '2021-01-08 14:30:00',
+               '2021-01-08 15:00:00', '2021-01-08 15:30:00',
+               '2021-01-08 16:00:00', '2021-01-11 09:30:00',
+               '2021-01-11 10:00:00', '2021-01-11 10:30:00',
+               '2021-01-11 11:00:00', '2021-01-11 11:30:00',
+               '2021-01-11 12:00:00', '2021-01-11 12:30:00'],
+              dtype='datetime64[ns]', freq=None)
+...
+DatetimeIndex(['2021-01-12 15:30:00', '2021-01-12 16:00:00',
+               '2021-01-13 09:30:00', '2021-01-13 10:00:00',
+               '2021-01-13 10:30:00', '2021-01-13 11:00:00',
+               '2021-01-13 11:30:00', '2021-01-13 12:00:00',
+               '2021-01-13 12:30:00', '2021-01-13 13:00:00',
+               '2021-01-13 13:30:00', '2021-01-13 14:00:00',
+               '2021-01-13 14:30:00', '2021-01-13 15:00:00',
+               '2021-01-13 15:30:00', '2021-01-13 16:00:00'],
+              dtype='datetime64[ns]', freq=None)
+```
+---
+Now, in your particular use case, you only want two timestamps per day (9:30 and 16:00),
+so instead of calling `pd.date_range()` we simply create those two dates:
+```python
+bday_us = pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+dtindex = pd.bdate_range('1/1/2021','1/13/2021',freq=bday_us)
+octimes = [] # open and close times
+for dt in dtindex:
+    octimes.append(dt.replace(hour=9,minute=30))
+    octimes.append(dt.replace(hour=16,minute=0))
+print(octimes)
+```
+This technique, as you can see, is *very* similar to [**the code here**](https://github.com/matplotlib/mplfinance/issues/365#issuecomment-819216527) but it does allow for holidays.
 
-
-
-
-
+---
 
 ```python
 #!/usr/bin/env python
