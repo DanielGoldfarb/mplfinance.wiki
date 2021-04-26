@@ -10,6 +10,60 @@ Interstingly, when you posted this, I was in the middle researching something ve
 ### Pandas Time Series Functionality
 Pandas provides the ability to generate a `pandas.DatetimeIndex` index object with a specified frequency.  The frequency may be intraday (such once per minute, every 15 minutes, per hour, etc.) or the frequency may be daily (every day), business days only, weekly, monthly, etc.  There is even a method to generate "business hours", that is, hourly data for a series of dates, but only between specified hours (such as 9am to 5pm).  This latter functionality is limited however in that it does not combine with other frequencies.  For example business hour data cannot be generated to skip weekends.  That said, there is a simple workaround for this limitation (see below).
 
+The base pandas API for generating a DatetimeIndex of a specified frequency is either `date_range()` or `bdate_range()`.  We will use `bdate_range()`.  It appears to me that the only difference between these API's is that `bdate_range()` will accept business day calendars and custom holiday calendars; otherwise they are essentially the same.  Here are some examples:
+
+---
+```python
+# Generate a time stamp every 15 minutes for the first 13 days of January:
+# (notice that the generate stops as soon as Jan 13 is reached)
+pd.bdate_range('1/1/2021','1/13/2021',freq='15min')
+
+DatetimeIndex(['2021-01-01 00:00:00', '2021-01-01 00:15:00',
+               '2021-01-01 00:30:00', '2021-01-01 00:45:00',
+               '2021-01-01 01:00:00', '2021-01-01 01:15:00',
+               '2021-01-01 01:30:00', '2021-01-01 01:45:00',
+               '2021-01-01 02:00:00', '2021-01-01 02:15:00',
+               ...
+               '2021-01-12 21:45:00', '2021-01-12 22:00:00',
+               '2021-01-12 22:15:00', '2021-01-12 22:30:00',
+               '2021-01-12 22:45:00', '2021-01-12 23:00:00',
+               '2021-01-12 23:15:00', '2021-01-12 23:30:00',
+               '2021-01-12 23:45:00', '2021-01-13 00:00:00'],
+              dtype='datetime64[ns]', length=1153, freq='15T')
+```
+---
+```python
+# Generate business days (exclude weekends) for the first 13 days of January:
+pd.bdate_range('1/1/2021','1/13/2021',freq='B')
+
+DatetimeIndex(['2021-01-01', '2021-01-04', '2021-01-05', '2021-01-06',
+               '2021-01-07', '2021-01-08', '2021-01-11', '2021-01-12',
+               '2021-01-13'],
+              dtype='datetime64[ns]', freq='B')
+```
+---
+```python
+# Generate business days (exclude weekends *and* holidays) for the first 13 days of January:
+# (notice Jan 1 is now excluded)
+from pandas.tseries.holiday import USFederalHolidayCalendar
+bday_us = pd.offsets.CustomBusinessDay(calendar=USFederalHolidayCalendar())
+pd.bdate_range('1/1/2021','1/13/2021',freq=bday_us)
+
+DatetimeIndex(['2021-01-04', '2021-01-05', '2021-01-06', '2021-01-07',
+               '2021-01-08', '2021-01-11', '2021-01-12', '2021-01-13'],
+              dtype='datetime64[ns]', freq='C')
+```
+---
+```python
+# In much of the middle east, business days are Sun-Thu (not Mon-Fri) ...
+bday_me = pd.offsets.CustomBusinessDay(weekmask='Sun Mon Tue Wed Thu')
+pd.bdate_range('1/1/2021','1/13/2021',freq=bday_me)
+
+DatetimeIndex(['2021-01-03', '2021-01-04', '2021-01-05', '2021-01-06',
+               '2021-01-07', '2021-01-10', '2021-01-11', '2021-01-12',
+               '2021-01-13'],
+              dtype='datetime64[ns]', freq='C')
+```
 
 
 
