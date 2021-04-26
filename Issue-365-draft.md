@@ -158,13 +158,11 @@ When wanting to generate open and close times for an existing data set, it may b
 
 ```python
 #!/usr/bin/env python
-# coding: utf-8
 
 import pandas as pd
 import mplfinance as mpf
 
 df = pd.read_csv('../data/gbpusd_yf20210401-0407.csv',index_col=0,parse_dates=True)
-df.index = df.index.tz_localize(None)
 print('df.shape=',df.shape)
 print(df.head())
 print(df.tail())
@@ -184,9 +182,6 @@ for d in dates:
     colors.append('r')
 
 # Plot with vertical lines at the market open and close times:
-# mc = mpf.make_marketcolors(base_mpf_style='yahoo')
-# s  = mpf.make_mpf_style(base_mpf_style='nightclouds',marketcolors=mc)
-# mpf.plot(df,type='candle',vlines=dict(vlines=octimes,colors=colors),style=s)
 mpf.plot(df,type='candle',vlines=dict(vlines=octimes,colors=colors),title='\nGBP/USD')
 ```
 The result:
