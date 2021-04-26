@@ -65,8 +65,8 @@ DatetimeIndex(['2021-01-03', '2021-01-04', '2021-01-05', '2021-01-06',
               dtype='datetime64[ns]', freq='C')
 ```
 ---
-# Generate Business Hours for the first 13 days of January
-# using a Sun-Thu work week
+```python
+# Generate Business HOURS for the first 13 days of January
 bhours = pd.offsets.BusinessHour(start='09:30',end='16:00')
 pd.bdate_range('1/1/2021','1/13/2021',freq=bhours)
 DatetimeIndex(['2021-01-01 09:30:00', '2021-01-01 10:30:00',
@@ -85,6 +85,7 @@ DatetimeIndex(['2021-01-01 09:30:00', '2021-01-01 10:30:00',
                '2021-01-12 12:00:00', '2021-01-12 13:00:00',
                '2021-01-12 14:00:00', '2021-01-12 15:00:00'],
               dtype='datetime64[ns]', freq='BH')
+```
 ---
 Unfortunately, the pandas date range generators do not allow ***combining*** frequencies.  So, for example, I cannot directly generate a DatetimeIndex with a timestamp every 15 minutes, but only from 9:30am till 4pm, and excluding weekends and holidays.  The simple workaround for this is:
 1. First generate a "daily" DatetimeIndex (which, if desired, excludes weekends and/or holidays)
@@ -149,7 +150,10 @@ print(octimes)
 ```
 This technique, as you can see, is *very* similar to [**the code here**](https://github.com/matplotlib/mplfinance/issues/365#issuecomment-819216527) but it does allow for holidays.
 
----
+### Extracting Unique Dates from your Data
+
+When wanting to generate open and close times for an existing data set, it may be simpler to get the buesiness dates from the data (instead of generating the dates).  The code below does this.  
+
 
 ```python
 #!/usr/bin/env python
@@ -157,20 +161,15 @@ This technique, as you can see, is *very* similar to [**the code here**](https:/
 
 import pandas as pd
 import mplfinance as mpf
-import yfinance as yf
 
-from datetime import datetime
-sd = datetime(2021, 4, 1)
-ed = datetime(2021, 4, 7)
-df = yf.download(tickers='GBPUSD=X', start=sd, end=ed, interval="30m")
+df = pd.read_csv('../data/gbpusd_yf20210401-0407.csv',index_col=0,parse_dates=True)
 df.index = df.index.tz_localize(None)
 print('df.shape=',df.shape)
 print(df.head())
 print(df.tail())
 
 # Extract unique dates from the intraday data:
-# Don't take the last date, because yfinance ends last day early.
-dates = pd.Series([d.date() for d in df.index]).unique()[0:-1]
+dates = pd.Series([d.date() for d in df.index]).unique()
 
 # generate a list of open and close times, from the unique dates.
 # also color the opens and the closes differently.
@@ -184,5 +183,23 @@ for d in dates:
     colors.append('r')
 
 # Plot with vertical lines at the market open and close times:
+# mc = mpf.make_marketcolors(base_mpf_style='yahoo')
+# s  = mpf.make_mpf_style(base_mpf_style='nightclouds',marketcolors=mc)
+# mpf.plot(df,type='candle',vlines=dict(vlines=octimes,colors=colors),style=s)
 mpf.plot(df,type='candle',vlines=dict(vlines=octimes,colors=colors),title='\nGBP/USD')
+```
+The result:
+
+
+---
+The data file for the above example was generated as follows:
+```python
+import pandas as pd
+import yfinance as yf
+from datetime import datetime
+sd = datetime(2021, 4, 1)
+ed = datetime(2021, 4, 7)
+df = yf.download(tickers='GBPUSD=X', start=sd, end=ed, interval="30m")
+df.index = df.index.tz_localize(None)
+df.to_csv('gbpusd_yf20210401-0407.csv')
 ```
